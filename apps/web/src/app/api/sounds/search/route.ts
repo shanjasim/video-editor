@@ -88,6 +88,40 @@ const apiResponseSchema = z.object({
 	minRating: z.number().optional(),
 });
 
+function createEmptyResponse({
+	query,
+	type,
+	page,
+	pageSize,
+	sort,
+	minRating,
+}: {
+	query?: string;
+	type?: string;
+	page: number;
+	pageSize: number;
+	sort: string;
+	minRating?: number;
+}) {
+	return {
+		count: 0,
+		next: null,
+		previous: null,
+		results: [],
+		query: query || "",
+		type: type || "effects",
+		page,
+		pageSize,
+		sort,
+		minRating,
+	};
+}
+
+function hasUsableFreesoundConfig() {
+	const apiKey = webEnv.FREESOUND_API_KEY.trim();
+	return apiKey.length > 0 && apiKey !== "your_api_key_here";
+}
+
 function buildSortParameter({ query, sort }: { query?: string; sort: string }) {
 	if (!query) return `${sort}_desc`;
 	return sort === "score" ? "score" : `${sort}_desc`;
@@ -196,6 +230,19 @@ export async function GET(request: NextRequest) {
 			);
 		}
 
+		if (!hasUsableFreesoundConfig()) {
+			return NextResponse.json(
+				createEmptyResponse({
+					query,
+					type,
+					page,
+					pageSize,
+					sort,
+					minRating: min_rating,
+				}),
+			);
+		}
+
 		const baseUrl = "https://freesound.org/apiv2/search/text/";
 
 		const sortParam = buildSortParameter({ query, sort });
@@ -215,7 +262,22 @@ export async function GET(request: NextRequest) {
 			applyEffectsFilters({ params, min_rating, commercial_only });
 		}
 
-		const response = await fetch(`${baseUrl}?${params.toString()}`);
+		let response: Response;
+		try {
+			response = await fetch(`${baseUrl}?${params.toString()}`);
+		} catch (error) {
+			console.error("Freesound request failed:", error);
+			return NextResponse.json(
+				createEmptyResponse({
+					query,
+					type,
+					page,
+					pageSize,
+					sort,
+					minRating: min_rating,
+				}),
+			);
+		}
 
 		if (!response.ok) {
 			const errorText = await response.text();

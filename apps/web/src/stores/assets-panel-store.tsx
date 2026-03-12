@@ -7,16 +7,20 @@ import {
 	Folder03Icon,
 	Happy01Icon,
 	HeadphonesIcon,
+	Image02Icon,
 	MagicWand05Icon,
 	TextIcon,
 	Settings01Icon,
 	SlidersHorizontalIcon,
 	ColorsIcon,
+	Video01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
 export const TAB_KEYS = [
 	"media",
+	"imageGeneration",
+	"videoGeneration",
 	"sounds",
 	"text",
 	"stickers",
@@ -40,6 +44,14 @@ export const tabs = {
 	media: {
 		icon: createHugeiconsIcon({ icon: Folder03Icon }),
 		label: "Media",
+	},
+	imageGeneration: {
+		icon: createHugeiconsIcon({ icon: Image02Icon }),
+		label: "Image Gen",
+	},
+	videoGeneration: {
+		icon: createHugeiconsIcon({ icon: Video01Icon }),
+		label: "Video Gen",
 	},
 	sounds: {
 		icon: createHugeiconsIcon({ icon: HeadphonesIcon }),

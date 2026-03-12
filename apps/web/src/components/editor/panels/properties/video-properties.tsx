@@ -4,6 +4,7 @@ import type {
 	VideoElement,
 } from "@/types/timeline";
 import { BlendingSection, TransformSection } from "./sections";
+import { UpscaleSection } from "./sections/upscale";
 
 export function VideoProperties({
 	element,
@@ -20,6 +21,9 @@ export function VideoProperties({
 				showTopBorder={false}
 			/>
 			<BlendingSection element={element} trackId={trackId} />
+			{(element.type === "video" || element.type === "image") && (
+				<UpscaleSection element={element} />
+			)}
 		</div>
 	);
 }

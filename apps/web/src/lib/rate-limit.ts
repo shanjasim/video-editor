@@ -16,6 +16,11 @@ export const baseRateLimit = new Ratelimit({
 
 export async function checkRateLimit({ request }: { request: Request }) {
 	const ip = request.headers.get("x-forwarded-for") ?? "anonymous";
-	const { success } = await baseRateLimit.limit(ip);
-	return { success, limited: !success };
+	try {
+		const { success } = await baseRateLimit.limit(ip);
+		return { success, limited: !success };
+	} catch (error) {
+		console.error("Rate limit check failed:", error);
+		return { success: true, limited: false };
+	}
 }
